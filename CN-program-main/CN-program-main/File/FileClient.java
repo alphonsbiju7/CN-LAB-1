@@ -3,37 +3,41 @@ import java.net.*;
 import java.util.Scanner;
 
 public class FileClient {
-    public static void main(String[] args) throws IOException {
+    public static void main(String args[]) throws Exception {
+
         Scanner sc = new Scanner(System.in);
-        System.out.print("Enter server IP address: ");
-        String serverIP = sc.nextLine();
-        System.out.print("Enter server port number: ");
-        int serverPort = Integer.parseInt(sc.nextLine());
 
-        Socket socket = new Socket(serverIP, serverPort);
-        BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+        System.out.print("Enter Server IP: ");
+        String ip = sc.nextLine();
 
-        System.out.print("Enter the name of the file to request: ");
+        System.out.print("Enter Port Number: ");
+        int port = Integer.parseInt(sc.nextLine());
+
+        Socket socket = new Socket(ip, port);
+
+        DataInputStream in =
+                new DataInputStream(socket.getInputStream());
+
+        DataOutputStream out =
+                new DataOutputStream(socket.getOutputStream());
+
+        System.out.print("Enter File Name: ");
         String fileName = sc.nextLine();
-        out.println(fileName);
 
-        String pidLine = in.readLine();
-        String status = in.readLine();
+        out.writeUTF(fileName);
 
-        System.out.println();
-        System.out.println("Response from server (" + pidLine + ")");
+        System.out.println("\nFile Contents:");
 
-        if (status.equals("FOUND")) {
-            System.out.println("File Contents:");
-            String line;
-            while (!(line = in.readLine()).equals("<<END>>")) {
-                System.out.println(line);
-            }
-        } else {
-            String message = in.readLine();
-            in.readLine();
-            System.out.println(message);
+        String line;
+
+        while(true) {
+
+            line = in.readUTF();
+
+            if(line.equals("END"))
+                break;
+
+            System.out.println(line);
         }
 
         socket.close();
