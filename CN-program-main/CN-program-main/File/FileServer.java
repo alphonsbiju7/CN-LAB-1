@@ -2,61 +2,47 @@ import java.io.*;
 import java.net.*;
 
 public class FileServer {
-    public static void main(String[] args) throws IOException {
-        ServerSocket serverSocket = new ServerSocket(6000);
-        long serverPid = ProcessHandle.current().pid();
-        System.out.println("Concurrent File Server Started on port 6000 (PID: " + serverPid + ")");
+    public static void main(String args[]) throws Exception {
 
-        while (true) {
-            Socket socket = serverSocket.accept();
-            System.out.println("New client connected: " + socket.getInetAddress());
-            FileHandler handler = new FileHandler(socket, serverPid);
-            handler.start();
-        }
-    }
-}
+        ServerSocket server = new ServerSocket(6000);
 
-class FileHandler extends Thread {
-    private Socket socket;
-    private long serverPid;
+        System.out.println("File Server Started...");
 
-    FileHandler(Socket socket, long serverPid) {
-        this.socket = socket;
-        this.serverPid = serverPid;
-    }
+        Socket socket = server.accept();
 
-    public void run() {
-        try (
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
-            String fileName = in.readLine();
-            System.out.println("Requested file: " + fileName + " from " + socket.getInetAddress());
+        DataInputStream in =
+                new DataInputStream(socket.getInputStream());
 
-            out.println("PID:" + serverPid);
+        DataOutputStream out =
+                new DataOutputStream(socket.getOutputStream());
 
-            File file = new File(fileName);
-            if (file.exists() && !file.isDirectory()) {
-                out.println("FOUND");
-                BufferedReader fileReader = new BufferedReader(new FileReader(file));
-                String line;
-                while ((line = fileReader.readLine()) != null) {
-                    out.println(line);
-                }
-                fileReader.close();
-            } else {
-                out.println("NOTFOUND");
-                out.println("Requested file \"" + fileName + "\" does not exist on the server.");
+        String fileName = in.readUTF();
+
+        File file = new File(fileName);
+
+        if(file.exists()) {
+
+            BufferedReader fileReader =
+                    new BufferedReader(
+                            new FileReader(file));
+
+            String line;
+
+            while((line = fileReader.readLine()) != null) {
+                out.writeUTF(line);
             }
-            out.println("<<END>>");
 
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            try {
-                socket.close();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            out.writeUTF("END");
+
+            fileReader.close();
+
+        } else {
+
+            out.writeUTF("File Not Found");
+            out.writeUTF("END");
         }
+
+        socket.close();
+        server.close();
     }
 }
