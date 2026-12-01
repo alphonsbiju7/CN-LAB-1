@@ -8,25 +8,29 @@ public class ChatServer {
 
         System.out.println("Chat Server Started...");
 
-        Socket socket = server.accept();
+        while(true) {
 
-        BufferedReader in =
-                new BufferedReader(
-                        new InputStreamReader(socket.getInputStream()));
+            Socket socket = server.accept();
 
-        PrintWriter out =
-                new PrintWriter(socket.getOutputStream(), true);
+            System.out.println("New Client Connected");
 
-        String msg;
+            BufferedReader in =
+                    new BufferedReader(
+                            new InputStreamReader(socket.getInputStream()));
 
-        while((msg = in.readLine()) != null) {
+            PrintWriter out =
+                    new PrintWriter(socket.getOutputStream(), true);
 
-            System.out.println("Client: " + msg);
+            String msg;
 
-            out.println("Server Received: " + msg);
+            while((msg = in.readLine()) != null) {
+
+                System.out.println("Client: " + msg);
+
+                out.println("Server Received: " + msg);
+            }
+
+            socket.close();
         }
-
-        socket.close();
-        server.close();
     }
 }
