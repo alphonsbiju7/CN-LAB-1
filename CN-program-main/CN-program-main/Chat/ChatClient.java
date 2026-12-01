@@ -3,35 +3,30 @@ import java.net.*;
 import java.util.Scanner;
 
 public class ChatClient {
+    public static void main(String args[]) throws Exception {
 
-    public static void main(String[] args) throws Exception {
         Socket socket = new Socket("localhost", 5000);
 
-        BufferedReader in = new BufferedReader(
-                new InputStreamReader(socket.getInputStream()));
-        PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+        BufferedReader in =
+                new BufferedReader(
+                        new InputStreamReader(socket.getInputStream()));
+
+        PrintWriter out =
+                new PrintWriter(socket.getOutputStream(), true);
+
         Scanner sc = new Scanner(System.in);
 
-        System.out.print("Enter your name: ");
-        String name = sc.nextLine();
+        while(true) {
 
-        out.println(name);
+            System.out.print("Enter Message: ");
 
-        Thread receive = new Thread(() -> {
-            try {
-                String msg;
-                while ((msg = in.readLine()) != null) {
-                    System.out.println(msg);
-                }
-            } catch (Exception e) {
-            }
-        });
+            String msg = sc.nextLine();
 
-        receive.start();
+            out.println(msg);
 
-        while (true) {
-            String message = sc.nextLine();
-            out.println(message);
+            String reply = in.readLine();
+
+            System.out.println(reply);
         }
     }
 }
