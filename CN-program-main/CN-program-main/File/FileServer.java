@@ -8,41 +8,43 @@ public class FileServer {
 
         System.out.println("File Server Started...");
 
-        Socket socket = server.accept();
+        while(true) {
 
-        DataInputStream in =
-                new DataInputStream(socket.getInputStream());
+            Socket socket = server.accept();
 
-        DataOutputStream out =
-                new DataOutputStream(socket.getOutputStream());
+            DataInputStream in =
+                    new DataInputStream(socket.getInputStream());
 
-        String fileName = in.readUTF();
+            DataOutputStream out =
+                    new DataOutputStream(socket.getOutputStream());
 
-        File file = new File(fileName);
+            String fileName = in.readUTF();
 
-        if(file.exists()) {
+            File file = new File(fileName);
 
-            BufferedReader fileReader =
-                    new BufferedReader(
-                            new FileReader(file));
+            if(file.exists()) {
 
-            String line;
+                BufferedReader fileReader =
+                        new BufferedReader(
+                                new FileReader(file));
 
-            while((line = fileReader.readLine()) != null) {
-                out.writeUTF(line);
+                String line;
+
+                while((line = fileReader.readLine()) != null) {
+                    out.writeUTF(line);
+                }
+
+                out.writeUTF("END");
+
+                fileReader.close();
+
+            } else {
+
+                out.writeUTF("File Not Found");
+                out.writeUTF("END");
             }
 
-            out.writeUTF("END");
-
-            fileReader.close();
-
-        } else {
-
-            out.writeUTF("File Not Found");
-            out.writeUTF("END");
+            socket.close();
         }
-
-        socket.close();
-        server.close();
     }
 }
