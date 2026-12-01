@@ -10,33 +10,34 @@ public class TimeServer {
 
         System.out.println("Time Server Started...");
 
-        DatagramPacket receivePacket =
-                new DatagramPacket(receiveData,
-                                   receiveData.length);
+        while(true) {
 
-        socket.receive(receivePacket);
+            DatagramPacket receivePacket =
+                    new DatagramPacket(receiveData,
+                                       receiveData.length);
 
-        String request =
-                new String(receivePacket.getData(),
-                           0,
-                           receivePacket.getLength());
+            socket.receive(receivePacket);
 
-        System.out.println("Received: " + request);
+            String request =
+                    new String(receivePacket.getData(),
+                               0,
+                               receivePacket.getLength());
 
-        String time = new Date().toString();
+            System.out.println("Received: " + request);
 
-        byte[] sendData = time.getBytes();
+            String time = new Date().toString();
 
-        DatagramPacket sendPacket =
-                new DatagramPacket(sendData,
-                                   sendData.length,
-                                   receivePacket.getAddress(),
-                                   receivePacket.getPort());
+            byte[] sendData = time.getBytes();
 
-        socket.send(sendPacket);
+            DatagramPacket sendPacket =
+                    new DatagramPacket(sendData,
+                                       sendData.length,
+                                       receivePacket.getAddress(),
+                                       receivePacket.getPort());
 
-        System.out.println("Time Sent");
+            socket.send(sendPacket);
 
-        socket.close();
+            System.out.println("Time Sent");
+        }
     }
 }
