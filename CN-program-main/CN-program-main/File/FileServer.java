@@ -1,32 +1,51 @@
 import java.io.*;
 import java.net.*;
 
-public class ChatServer {
+public class FileServer {
     public static void main(String args[]) throws Exception {
 
-        ServerSocket server = new ServerSocket(5000);
+        ServerSocket server = new ServerSocket(6000);
 
-        System.out.println("Chat Server Started...");
+        System.out.println("File Server Started...");
 
-        Socket socket = server.accept();
+        while(true) {
 
-        BufferedReader in =
-                new BufferedReader(
-                        new InputStreamReader(socket.getInputStream()));
+            Socket socket = server.accept();
 
-        PrintWriter out =
-                new PrintWriter(socket.getOutputStream(), true);
+            DataInputStream in =
+                    new DataInputStream(socket.getInputStream());
 
-        String msg;
+            DataOutputStream out =
+                    new DataOutputStream(socket.getOutputStream());
 
-        while((msg = in.readLine()) != null) {
+            String fileName = in.readUTF();
 
-            System.out.println("Client: " + msg);
+            File file = new File(fileName);
 
-            out.println("Server Received: " + msg);
+            if(file.exists()) {
+
+                BufferedReader fileReader =
+                        new BufferedReader(
+                                new FileReader(file));
+
+                String line;
+
+                while((line = fileReader.readLine()) != null) {
+                    out.writeUTF(line);
+                }
+
+                out.writeUTF("END");
+
+                fileReader.close();
+
+            } else {
+
+                out.writeUTF("File Not Found");
+                out.writeUTF("END");
+            }
+
+            socket.close();
         }
 
-        socket.close();
-        server.close();
     }
 }
